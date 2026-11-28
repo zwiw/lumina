@@ -1,0 +1,15 @@
+{
+  "name": "lumina-backend",
+  "version": "2.0.0",
+  "description": "Backend REST pentru Lumina (cinema) - Node.js + PostgreSQL (Supabase)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --env-file-if-exists=.env --test"
+  },
+  "engines": { "node": ">=22.13" },
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
+}
