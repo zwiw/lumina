@@ -2,7 +2,7 @@
 <p>Alege filmul și vino la ora potrivită.</p>
 
 <div class="filme">
-  @for (film of filme; track film.id) {
+  @for (film of filme(); track film.id) {
   <article class="film">
     <div class="ora">{{ film.ora }}</div>
     <h3>{{ film.titlu }}</h3>

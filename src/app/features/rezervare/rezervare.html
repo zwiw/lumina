@@ -10,7 +10,7 @@
   <label>
     Film
     <select (change)="setFilm($event)">
-      @for (f of filme; track f.id) {
+      @for (f of filme(); track f.id) {
       <option [value]="f.id" [selected]="f.id === filmId()">{{ f.ora }} – {{ f.titlu }}</option>
       }
     </select>
@@ -21,7 +21,7 @@
     <input type="number" min="1" max="10" [value]="bilete()" (input)="setBilete($event)">
   </label>
 
-  <button type="button" class="btn" (click)="trimite()">Rezervă</button>
+  <button type="button" class="btn" [disabled]="seTrimite()" (click)="trimite()">Rezervă</button>
 
   @if (eroare()) {
   <p class="eroare">{{ eroare() }}</p>

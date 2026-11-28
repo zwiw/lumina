@@ -9,5 +9,9 @@ import { FilmService } from '../../core/services/film-service';
 })
 export class Program {
   private readonly filmService = inject(FilmService);
-  protected readonly filme = this.filmService.getToate();
+  protected readonly filme = this.filmService.filme;
+
+  constructor() {
+    this.filmService.incarcaFilme();
+  }
 }

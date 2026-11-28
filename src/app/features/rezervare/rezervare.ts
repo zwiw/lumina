@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FilmService } from '../../core/services/film-service';
 
@@ -10,14 +11,20 @@ import { FilmService } from '../../core/services/film-service';
 export class Rezervare {
   private readonly filmService = inject(FilmService);
 
-  protected readonly filme = this.filmService.getToate();
+  protected readonly filme = this.filmService.filme;
   protected readonly rezervari = this.filmService.rezervari;
 
   protected readonly nume = signal('');
-  protected readonly filmId = signal(1);
+  protected readonly filmId = signal(0); // 0 = nimic ales încă -> se folosește primul film din listă
   protected readonly bilete = signal(1);
   protected readonly mesaj = signal('');
   protected readonly eroare = signal('');
+  protected readonly seTrimite = signal(false);
+
+  constructor() {
+    this.filmService.incarcaFilme();
+    this.filmService.incarcaRezervari();
+  }
 
   setNume(e: Event): void {
     this.nume.set((e.target as HTMLInputElement).value);
@@ -42,19 +49,34 @@ export class Rezervare {
       return;
     }
 
-    const film = this.filme.find(f => f.id === this.filmId());
+    const id = this.filmId() || this.filme()[0]?.id;
+    const film = this.filme().find(f => f.id === id);
     if (!film) {
       this.eroare.set('Alege un film.');
       return;
     }
 
-    this.filmService.adauga(nume, film, this.bilete());
-    this.mesaj.set(`Mulțumim, ${nume}! Ai rezervat ${this.bilete()} bilet(e) la „${film.titlu}", ora ${film.ora}.`);
-    this.nume.set('');
-    this.bilete.set(1);
+    this.seTrimite.set(true);
+    this.filmService.adauga(nume, film.id, this.bilete()).subscribe({
+      next: rez => {
+        this.mesaj.set(`Mulțumim, ${rez.nume}! Ai rezervat ${rez.bilete} bilet(e) la „${rez.titlu}", ora ${rez.ora}.`);
+        this.nume.set('');
+        this.bilete.set(1);
+        this.seTrimite.set(false);
+      },
+      error: (e: HttpErrorResponse) => {
+        const detalii: string[] | undefined = e.error?.detalii;
+        this.eroare.set(
+          detalii?.join(' ') ?? e.error?.eroare ?? 'Serverul nu răspunde. Încearcă din nou mai târziu.',
+        );
+        this.seTrimite.set(false);
+      },
+    });
   }
 
   anuleaza(id: number): void {
-    this.filmService.anuleaza(id);
+    this.filmService.anuleaza(id).subscribe({
+      error: () => this.eroare.set('Rezervarea nu a putut fi anulată. Încearcă din nou.'),
+    });
   }
 }
