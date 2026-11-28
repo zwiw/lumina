@@ -12,3 +12,8 @@ export interface Rezervare {
   ora: string;
   bilete: number;
 }
+
+export interface PretBilet {
+  tip: string;
+  pret: number;
+}

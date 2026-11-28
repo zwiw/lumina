@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { FilmService } from '../../core/services/film-service';
 
 @Component({
   imports: [],
@@ -7,9 +8,10 @@ import { Component, signal } from '@angular/core';
   templateUrl: './bilete.html',
 })
 export class Bilete {
-  protected readonly preturi = signal([
-    { tip: 'Adult', pret: 80 },
-    { tip: 'Student', pret: 40 },
-    { tip: 'Copil', pret: 30 },
-  ]);
+  private readonly filmService = inject(FilmService);
+  protected readonly preturi = this.filmService.preturi;
+
+  constructor() {
+    this.filmService.incarcaPreturi();
+  }
 }

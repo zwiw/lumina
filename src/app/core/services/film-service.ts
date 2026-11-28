@@ -1,33 +1,51 @@
-import { Service, signal } from '@angular/core';
-import { Film, Rezervare } from '../models/film';
+import { HttpClient } from '@angular/common/http';
+import { Service, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { API_URL } from '../api.config';
+import { Film, PretBilet, Rezervare } from '../models/film';
 
 @Service()
 export class FilmService {
-  private readonly filme: Film[] = [
-    { id: 1, titlu: 'Ultima gară', ora: '18:00', durata: 110 },
-    { id: 2, titlu: 'Noaptea în oraș', ora: '19:30', durata: 95 },
-    { id: 3, titlu: 'Marea albastră', ora: '21:00', durata: 125 },
-  ];
+  private readonly http = inject(HttpClient);
 
+  private readonly _filme = signal<Film[]>([]);
   private readonly _rezervari = signal<Rezervare[]>([]);
+  private readonly _preturi = signal<PretBilet[]>([]);
+
+  readonly filme = this._filme.asReadonly();
   readonly rezervari = this._rezervari.asReadonly();
+  readonly preturi = this._preturi.asReadonly();
 
-  getToate(): Film[] {
-    return this.filme;
+  incarcaFilme(): void {
+    this.http.get<Film[]>(`${API_URL}/filme`).subscribe({
+      next: lista => this._filme.set(lista),
+      error: () => this._filme.set([]),
+    });
   }
 
-  adauga(nume: string, film: Film, bilete: number): void {
-    const noua: Rezervare = {
-      id: Date.now(),
-      nume,
-      titlu: film.titlu,
-      ora: film.ora,
-      bilete,
-    };
-    this._rezervari.update(lista => [...lista, noua]);
+  incarcaPreturi(): void {
+    this.http.get<PretBilet[]>(`${API_URL}/preturi`).subscribe({
+      next: lista => this._preturi.set(lista),
+      error: () => this._preturi.set([]),
+    });
   }
 
-  anuleaza(id: number): void {
-    this._rezervari.update(lista => lista.filter(r => r.id !== id));
+  incarcaRezervari(): void {
+    this.http.get<Rezervare[]>(`${API_URL}/rezervari`).subscribe({
+      next: lista => this._rezervari.set(lista),
+      error: () => this._rezervari.set([]),
+    });
+  }
+
+  adauga(nume: string, filmId: number, bilete: number): Observable<Rezervare> {
+    return this.http
+      .post<Rezervare>(`${API_URL}/rezervari`, { nume, filmId, bilete })
+      .pipe(tap(noua => this._rezervari.update(lista => [...lista, noua])));
+  }
+
+  anuleaza(id: number): Observable<void> {
+    return this.http
+      .delete<void>(`${API_URL}/rezervari/${id}`)
+      .pipe(tap(() => this._rezervari.update(lista => lista.filter(r => r.id !== id))));
   }
 }
